@@ -11,6 +11,7 @@ import (
 	"github.com/NodePulse/tapsell-api/internal/config"
 	"github.com/NodePulse/tapsell-api/internal/db"
 	"github.com/NodePulse/tapsell-api/internal/handlers"
+	"github.com/NodePulse/tapsell-api/internal/middleware"
 )
 
 func main() {
@@ -37,9 +38,11 @@ func main() {
 	mux.HandleFunc("GET /listings", lh.List)
 	mux.HandleFunc("DELETE /listings/{id}", lh.Delete)
 
+	muxHandler := middleware.GenerateRequestId(mux)
+
 	srv := &http.Server{
 		Addr:         ":" + cfg.Port,
-		Handler:      mux,
+		Handler:      muxHandler,
 		ReadTimeout:  time.Second * 10,
 		WriteTimeout: time.Second * 30,
 		IdleTimeout:  time.Second * 60,

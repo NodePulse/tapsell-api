@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+
+	"github.com/NodePulse/tapsell-api/internal/middleware"
 )
 
 type listing struct {
@@ -71,19 +73,20 @@ func (lh ListingHandler) List(w http.ResponseWriter, r *http.Request) {
 
 func (lh ListingHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+	requestId := middleware.RequestIdFromContext(ctx)
 	id := r.PathValue("id")
 
-	lh.logger.DebugContext(ctx, "deleting listing", "listing_id", id)
+	lh.logger.DebugContext(ctx, "deleting listing", "listing_id", id, "request_id", requestId)
 
 	_, err := lh.db.ExecContext(ctx, `
 		DELETE FROM listing WHERE id = $1`, id)
 	if err != nil {
-		lh.logger.ErrorContext(ctx, "failed to delete listing", "listing_id", id, "err", err)
+		lh.logger.ErrorContext(ctx, "failed to delete listing", "listing_id", id, "request_id", requestId, "err", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
-	lh.logger.InfoContext(ctx, "listing deleted", "listing_id", id)
+	lh.logger.InfoContext(ctx, "listing deleted", "listing_id", id, "request_id", requestId)
 	w.WriteHeader(http.StatusNoContent)
 	// w.Write([]byte(id))
 }
