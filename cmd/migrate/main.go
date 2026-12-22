@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"os"
 
@@ -12,7 +11,7 @@ import (
 )
 
 func main() {
-	fmt.Println(os.Args)
+	// fmt.Println(os.Args)
 	if len(os.Args) < 2 {
 		log.Fatal("Usage: migrate <up | down>")
 	}
@@ -31,7 +30,7 @@ func main() {
 			log.Fatalf("migrate up: %v", err)
 		}
 	case "down":
-		if err := m.Down(); err != nil {
+		if err := m.Steps(-1); err != nil {
 			log.Fatalf("migrate down: %v", err)
 		}
 	default:
