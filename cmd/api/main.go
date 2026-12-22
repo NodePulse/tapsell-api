@@ -1,16 +1,24 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"time"
 
 	"github.com/NodePulse/tapsell-api/internal/config"
+	"github.com/NodePulse/tapsell-api/internal/db"
 	"github.com/NodePulse/tapsell-api/internal/handlers"
 )
 
 func main() {
 	cfg := config.MustLoad()
+	_, err := db.Connect(cfg.DbUrl)
+	if err != nil {
+		log.Fatalf("main.db.connect: %v", err)
+	}
+	fmt.Println("Database connected!")
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", handlers.Health)
